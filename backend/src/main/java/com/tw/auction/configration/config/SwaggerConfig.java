@@ -1,5 +1,6 @@
 package com.tw.auction.configration.config;
 
+import com.tw.auction.App;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -22,7 +23,7 @@ public class SwaggerConfig {
     public Docket api() {
         return new Docket(DocumentationType.SWAGGER_2)
                 .select()
-                .apis(RequestHandlerSelectors.basePackage("com.tw.auction.controller"))
+                .apis(RequestHandlerSelectors.basePackage(App.class.getPackage().getName()))
                 .paths(PathSelectors.any())
                 .build();
     }
