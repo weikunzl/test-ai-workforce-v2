@@ -2,7 +2,6 @@ package com.tw.auction.configration.config;
 
 import com.tw.auction.configration.error.ErrorCode;
 import com.tw.auction.configration.error.ErrorResult;
-import com.tw.auction.configration.exception.AuctionExpiredException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -10,7 +9,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import javax.persistence.EntityNotFoundException;
 
-import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @RestControllerAdvice
@@ -22,14 +20,8 @@ public class ControllerAdvice {
         return new ResponseEntity<>(errorResult, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    @ExceptionHandler(AuctionExpiredException.class)
-    public ResponseEntity<ErrorResult> handleAuctionExpiredException(AuctionExpiredException e) {
-        return new ResponseEntity<>(new ErrorResult(ErrorCode.ACCESS_DENIED,
-                e.getMessage()), BAD_REQUEST);
-    }
-
     @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<ErrorResult> handleAuctionExpiredException(EntityNotFoundException e) {
+    public ResponseEntity<ErrorResult> handleEntityNotFoundException(EntityNotFoundException e) {
         return new ResponseEntity<>(new ErrorResult(ErrorCode.NOT_FOUND,
                 e.getMessage()), NOT_FOUND);
     }
