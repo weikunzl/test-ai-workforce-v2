@@ -5,7 +5,7 @@
 
 ## 0. 落位与基线
 
-- [ ] 0.1 从 `origin/feat/ai4se-demo-baseline`@`5d2b5a2` 拉出分支 `feat/add-login-session`，把 `proposal.md`、`g1-review.md`、`specs/`、`design.md`、`tasks.md` 原样放进 `openspec/changes/add-login-session/`。验证：`git status --short` 只有 `openspec/` 下的文件；`ls openspec/changes/add-login-session/specs/*/spec.md` 列出 4 个文件。
+- [x] 0.1 从 `origin/feat/ai4se-demo-baseline`@`5d2b5a2` 拉出分支 `feat/add-login-session`，把 `proposal.md`、`g1-review.md`、`specs/`、`design.md`、`tasks.md` 原样放进 `openspec/changes/add-login-session/`。验证：`git status --short` 只有 `openspec/` 下的文件；`ls openspec/changes/add-login-session/specs/*/spec.md` 列出 4 个文件。
 - [ ] 0.2 在改动任何代码前，用 JDK 17 跑一遍基线并把输出存到 `evidence/baseline-before.log`：后端 `./gradlew --version`、`./gradlew clean build`；前端 `pnpm install --frozen-lockfile`、`pnpm build`。验证：日志在；后端预期失败（Lombok `IllegalAccessError`），前端结果如实记录，与 S3 探针的出入写进提交说明。
 - [ ] 0.3 撤出拍卖示例，删除清单见 D-2。删之前把 5 个控制器里的全部接口路径抄进 `evidence/removed-auction-endpoints.txt`。验证：`git grep -n -i auction -- backend/src frontend/src | grep -v "package com.tw.auction"` 无输出。
 - [ ] 0.4 工具链最小修复，只改 wrapper 的 `distributionUrl`（7.6.4）和 `build.gradle` 的 Lombok 版本（1.18.30），并加上 `spring-boot-starter-security`。验证：`./gradlew --version` 显示 JVM 17 与 Gradle 7.6.4；`./gradlew clean build` 通过，输出存 `evidence/baseline-after.log`。
