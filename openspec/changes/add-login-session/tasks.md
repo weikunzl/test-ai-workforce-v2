@@ -45,7 +45,7 @@
 
 ## 4. 前端：登录页与守卫
 
-- [ ] 4.1 按 D-12 加测试依赖和 `test`、`test:e2e` 脚本，更新 lockfile。验证：一个针对现有首页的冒烟用例 `pnpm test` 通过；`pnpm build` 仍然通过；`pnpm install` 没有未声明的 peer 依赖警告。
+- [x] 4.1 按 D-12 加测试依赖和 `test`、`test:e2e` 脚本，更新 lockfile。验证：一个针对现有首页的冒烟用例 `pnpm test` 通过；`pnpm build` 仍然通过；`pnpm install` 没有未声明的 peer 依赖警告。
 - [ ] 4.2 在 `shared/api/http` 加未认证响应的通知机制。验证（L4）：401 且 `error_code` 为 `unauthenticated` 时订阅者被调用一次；`invalid_credentials`、400、500 不触发；没有订阅者时不报错。
 - [ ] 4.3 按 D-12 写登录表单。验证（L4）：邮箱、密码、保持登录、登录按钮四项都在；空提交显示提示且没有发出请求；登录失败显示服务端文案、密码框被清空、邮箱保留；提交期间按钮禁用；页面里没有找回密码的入口。
 - [ ] 4.4 写会话状态与 `RequireAuth` 守卫。验证（L4）：未登录打开 `/` 被带到 `/login`；`me` 返回 200 时渲染子页面；登录后被带回原来的页面；已登录状态下收到 401，跳到登录页并显示「登录已失效，请重新登录」；`from` 是外部地址或 `//host` 时回到 `/`；`shared` 目录下没有对 `features` 的引用（`grep -r "features/" frontend/src/shared` 无输出）。
