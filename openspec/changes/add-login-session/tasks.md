@@ -38,7 +38,7 @@
 ## 3. 首个管理员初始化
 
 - [x] 3.1 按 D-9 写 `InitAdminService`。验证（L2）：首次执行成功，库里恰有 1 行账号，`enabled` 和 `is_system_admin` 都为 true；再执行被拒且行数不变；两个线程同时执行，恰好一个成功；邮箱已被使用、密码不符规则、两次密码不一致、输入不完整各被拒，且均无写入；存进库的是哈希而不是原文。
-- [ ] 3.2 按 D-9 写命令行入口，并给 `SwaggerConfig` 加 Web 条件。验证（L3，进程内以 `WebApplicationType.NONE` 启动并喂入标准输入）：首次退出码 0；再次执行退出码 2；标准输出和标准错误都不含密码；同时验证 Web 方式启动不受影响。
+- [x] 3.2 按 D-9 写命令行入口，并给 `SwaggerConfig` 加 Web 条件。验证（L3，进程内以 `WebApplicationType.NONE` 启动并喂入标准输入）：首次退出码 0；再次执行退出码 2；标准输出和标准错误都不含密码；同时验证 Web 方式启动不受影响。
 - [ ] 3.3 全链路。验证（L3）：初始化之后，直接用刚才的邮箱和密码登录得 200，`me` 返回的 `displayName` 是初始化时输入的姓名。
 
 **本组测试**：`./gradlew clean build`，加上一次真实 jar 的人工冒烟：`printf '姓名\n邮箱\n密码\n密码\n' | java -jar build/libs/*.jar init-admin`，退出码和输出存 `evidence/init-admin-smoke.log`。
