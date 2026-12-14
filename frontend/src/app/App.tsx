@@ -1,14 +1,14 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { HomePage } from "@/pages/home";
+import { BrowserRouter } from "react-router-dom";
+import { AuthProvider } from "@/features/auth";
+import { AppRoutes } from "./AppRoutes";
 
-/** 应用壳：集中挂载路由，业务页面放在 pages 层 */
+/** 应用壳：路由器、认证状态 Provider、路由表 */
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </BrowserRouter>
   );
 }

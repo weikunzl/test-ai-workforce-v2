@@ -1,0 +1,10 @@
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Test output (Vitest / Playwright)
+coverage/
+test-results/
+playwright-report/
+blob-report/
