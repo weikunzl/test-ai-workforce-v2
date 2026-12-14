@@ -47,4 +47,9 @@ public class LoginSession {
         this.lastSeenAt = lastSeenAt;
         this.expiresAt = expiresAt;
     }
+
+    /** 记一次活动时间。只给 SessionService 在校验会话时调用，刷新与否的规则在那边。 */
+    void touch(Instant lastSeenAt) {
+        this.lastSeenAt = lastSeenAt;
+    }
 }
