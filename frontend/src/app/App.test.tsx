@@ -10,7 +10,8 @@ import { AppRoutes } from "./AppRoutes";
 
 const LOGIN_URL = "*/api/auth/login";
 const ME_URL = "*/api/auth/me";
-const HOME_HEADING = "前端脚手架已就绪";
+/** 受保护首页（登录后的壳）的标题，用来判断子页面是否渲染 */
+const HOME_HEADING = "test-ai-workforce";
 const EXPIRED_NOTICE = "登录已失效，请重新登录";
 
 /** 测试夹具：把当前地址渲染出来，供断言跳转结果 */
