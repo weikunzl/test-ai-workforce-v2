@@ -44,9 +44,10 @@ public class SessionService {
         return loginSessionRepository.findById(SessionTokens.digest(token));
     }
 
+    /** 吊销这一处的会话；令牌本来就不存在时什么都不做，登出才能做到幂等的 204。 */
     @Transactional
     public void revoke(String token) {
-        loginSessionRepository.deleteById(SessionTokens.digest(token));
+        loginSessionRepository.findById(SessionTokens.digest(token)).ifPresent(loginSessionRepository::delete);
     }
 
     @Value

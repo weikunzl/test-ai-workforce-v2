@@ -2,10 +2,16 @@ package com.tw.auction.authentication.web;
 
 import com.tw.auction.authentication.LoginResult;
 import com.tw.auction.authentication.LoginService;
+import com.tw.auction.authentication.account.UserAccountRepository;
 import com.tw.auction.authentication.session.SessionService;
+import com.tw.auction.configration.error.ErrorCode;
+import com.tw.auction.configration.error.ErrorResult;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,10 +33,13 @@ public class AuthController {
 
     private final LoginService loginService;
     private final SessionService sessionService;
+    private final UserAccountRepository userAccountRepository;
 
-    public AuthController(LoginService loginService, SessionService sessionService) {
+    public AuthController(LoginService loginService, SessionService sessionService,
+                          UserAccountRepository userAccountRepository) {
         this.loginService = loginService;
         this.sessionService = sessionService;
+        this.userAccountRepository = userAccountRepository;
     }
 
     /**
@@ -50,5 +59,32 @@ public class AuthController {
                 .header(HttpHeaders.SET_COOKIE, SessionCookies.issue(result.getToken(), request.isKeepLogin(),
                         servletRequest.isSecure()))
                 .body(AccountResponse.of(result.getAccount()));
+    }
+
+    /** 当前登录人。principal 是 SessionCookieFilter 放进去的账号 id。 */
+    @GetMapping(ME_PATH)
+    public ResponseEntity<?> me(Authentication authentication) {
+        String accountId = (String) authentication.getPrincipal();
+        return userAccountRepository.findById(accountId)
+                .<ResponseEntity<?>>map(account -> ResponseEntity.ok(AccountResponse.of(account)))
+                .orElseGet(() -> unauthenticated());
+    }
+
+    /** 登出：有没有会话都 204，并让浏览器丢掉 Cookie；只吊销这一处的会话。 */
+    @PostMapping(LOGOUT_PATH)
+    public ResponseEntity<Void> logout(@CookieValue(value = SessionCookieFilter.COOKIE_NAME, required = false)
+                                               String token,
+                                       HttpServletRequest servletRequest) {
+        if (token != null) {
+            sessionService.revoke(token);
+        }
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, SessionCookies.clear(servletRequest.isSecure()))
+                .build();
+    }
+
+    private static ResponseEntity<ErrorResult> unauthenticated() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(new ErrorResult(ErrorCode.UNAUTHENTICATED, UnauthenticatedEntryPoint.MESSAGE));
     }
 }
