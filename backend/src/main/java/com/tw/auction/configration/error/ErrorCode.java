@@ -9,7 +9,8 @@ public enum ErrorCode {
     NOT_FOUND("not_found"),
     ACCESS_DENIED("access_denied"),
     DUPLICATE("duplicate"),
-    UNAUTHENTICATED("unauthenticated");
+    UNAUTHENTICATED("unauthenticated"),
+    INVALID_CREDENTIALS("invalid_credentials");
 
     private String value;
 

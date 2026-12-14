@@ -9,22 +9,27 @@ import com.tw.auction.authentication.session.SessionTokens;
 import io.restassured.RestAssured;
 import io.restassured.config.DecoderConfig;
 import io.restassured.config.RestAssuredConfig;
+import io.restassured.http.ContentType;
+import io.restassured.http.Header;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static io.restassured.RestAssured.given;
 
@@ -50,10 +55,6 @@ abstract class FunctionalTestBase {
 
     protected static final String LIVENESS_PATH = "/api/health/liveness";
 
-    /** 夹具账号统一使用的密码哈希：对一个随机 UUID 做 BCrypt(10) 的结果，原文不存在于任何地方。 */
-    protected static final String FIXTURE_PASSWORD_HASH =
-            "$2a$10$qqfzWz0B6BtubiJqi24BHuxwhgLJs9rkrIOdhRm5aVESIVolD39De";
-
     @LocalServerPort
     protected int port;
 
@@ -68,6 +69,9 @@ abstract class FunctionalTestBase {
 
     @Autowired
     protected SessionService sessionService;
+
+    @Autowired
+    protected PasswordEncoder passwordEncoder;
 
     @Autowired
     protected MutableClock clock;
@@ -93,9 +97,15 @@ abstract class FunctionalTestBase {
                 .decoderConfig(DecoderConfig.decoderConfig().defaultContentCharset(StandardCharsets.UTF_8));
     }
 
-    protected UserAccount givenAccount(String email, String displayName) {
-        UserAccount account = UserAccount.register(newId(), email, displayName, FIXTURE_PASSWORD_HASH, false,
-                clock.instant());
+    protected UserAccount givenAccount(String email, String displayName, String password) {
+        UserAccount account = UserAccount.register(newId(), email, displayName, passwordEncoder.encode(password),
+                false, clock.instant());
+        return userAccountRepository.saveAndFlush(account);
+    }
+
+    protected UserAccount givenDisabledAccount(String email, String displayName, String password) {
+        UserAccount account = givenAccount(email, displayName, password);
+        account.disable();
         return userAccountRepository.saveAndFlush(account);
     }
 
@@ -128,6 +138,59 @@ abstract class FunctionalTestBase {
 
     protected Response postWithSession(String path, String token) {
         return given().cookie(SESSION_COOKIE_NAME, token).when().post(path);
+    }
+
+    protected Response login(String email, String password, boolean keepLogin) {
+        return given().contentType(ContentType.JSON)
+                .body(new LoginPayload(email, password, keepLogin))
+                .when().post(LOGIN_PATH);
+    }
+
+    protected Response loginWithSession(String email, String password, boolean keepLogin, String existingToken) {
+        return given().contentType(ContentType.JSON)
+                .cookie(SESSION_COOKIE_NAME, existingToken)
+                .body(new LoginPayload(email, password, keepLogin))
+                .when().post(LOGIN_PATH);
+    }
+
+    /** 响应里全部 Set-Cookie 头的原始值。 */
+    protected static List<String> setCookieHeaders(Response response) {
+        return response.getHeaders().getList("Set-Cookie").stream().map(Header::getValue)
+                .collect(Collectors.toList());
+    }
+
+    /** 从 Set-Cookie 头里取出 AUTH_SESSION 的值（令牌原文）。 */
+    protected static String sessionTokenOf(Response response) {
+        String prefix = SESSION_COOKIE_NAME + "=";
+        return setCookieHeaders(response).stream()
+                .filter(header -> header.startsWith(prefix))
+                .map(header -> header.substring(prefix.length()).split(";", 2)[0])
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("响应里没有 " + SESSION_COOKIE_NAME + " Cookie"));
+    }
+
+    protected static final class LoginPayload {
+        private final String email;
+        private final String password;
+        private final boolean keepLogin;
+
+        protected LoginPayload(String email, String password, boolean keepLogin) {
+            this.email = email;
+            this.password = password;
+            this.keepLogin = keepLogin;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public String getPassword() {
+            return password;
+        }
+
+        public boolean isKeepLogin() {
+            return keepLogin;
+        }
     }
 
     protected static String newId() {

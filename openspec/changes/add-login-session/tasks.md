@@ -26,7 +26,7 @@
 
 - [x] 2.1 按 D-5 写安全配置、Cookie 会话过滤器和 `UserDetailsService` bean，注册 `Clock`，登录接口先返回 503 占位。验证（L3）：`GET /api/health/liveness` 未登录 200；`GET /api/auth/me` 未登录 401 且响应体为 `{"error_code":"unauthenticated",…}`；带有效会话访问不存在的路径得 404；启动日志里没有 `Using generated security password`；响应里没有 `WWW-Authenticate`。
 - [x] 2.2 写密码哈希与登录服务。验证（L1 + L3）：同一密码两次哈希结果不同、长度都是 60；对不存在的邮箱，哑哈希校验确实执行了一次（用计数的替身编码器断言）。
-- [ ] 2.3 按 D-6、D-8 写登录接口。验证（L3）：200 的响应体为 `{id, email, displayName}`；保持登录的 `Set-Cookie` 含 `Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict`，未保持登录的不含 `Max-Age`；邮箱不存在、密码错误、账号停用三种失败的响应体字节相同；连续 10 次密码错误后第 11 次用正确密码登录成功；用 `abc` 登录得 401 且文案是统一的；缺字段和非 JSON 请求得 400 `invalid_parameter`；已登录状态再登录，旧 Cookie 随即失效。
+- [x] 2.3 按 D-6、D-8 写登录接口。验证（L3）：200 的响应体为 `{id, email, displayName}`；保持登录的 `Set-Cookie` 含 `Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict`，未保持登录的不含 `Max-Age`；邮箱不存在、密码错误、账号停用三种失败的响应体字节相同；连续 10 次密码错误后第 11 次用正确密码登录成功；用 `abc` 登录得 401 且文案是统一的；缺字段和非 JSON 请求得 400 `invalid_parameter`；已登录状态再登录，旧 Cookie 随即失效。
 - [ ] 2.4 写 `me` 与登出。验证（L3）：`me` 返回当前账号的 `id`、`email`、`displayName`；登出得 204 且 `Set-Cookie` 的 `Max-Age=0`；登出后 `me` 得 401；另一处登录的会话不受这处登出影响；没有会话时登出也是 204。
 - [ ] 2.5 按 D-7 接入有效期计算、`last_seen_at` 刷新、惰性删除和每小时定时清理，用 `MutableClock` 推进时间。验证（L3）：第 29 分钟操作 200、第 31 分钟 401；第 20 分钟操作一次后第 45 分钟仍 200；登录后 11 小时 59 分钟 200、12 小时零 1 分 401；保持登录第 29 天 200、第 30 天零 1 分 401；一处过期不影响另一处；过期会话的行已从 `login_session` 删除；连续操作 10 次，`last_seen_at` 最多被写一次。
 - [ ] 2.6 停用账号对已有会话的影响。验证（L3）：登录后用夹具直接把 `enabled` 改为 false，随后的 `me` 仍是 200，重新登录得 401，空闲超时后 `me` 得 401。

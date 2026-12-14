@@ -59,7 +59,7 @@ class SecurityBaselineFunctionalTest extends FunctionalTestBase {
 
     @Test
     void test_returns404_whenUnknownPathIsCalledWithValidSession() {
-        String token = givenSession(givenAccount("acc@x.com", "阮文A").getId(), false);
+        String token = givenSession(givenAccount("acc@x.com", "阮文A", "Abc12345").getId(), false);
 
         Response response = getWithSession("/api/no-such-path", token);
 
