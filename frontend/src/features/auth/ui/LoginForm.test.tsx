@@ -3,8 +3,10 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { server } from "@/test/server";
 import { knownUser } from "@/test/handlers";
+import { MemoryRouter } from "react-router-dom";
 import type { CurrentUser } from "../api";
-import { LoginForm } from "./LoginForm";
+import { AuthProvider } from "../model/AuthContext";
+import { LoginForm, type LoginFormProps } from "./LoginForm";
 
 const LOGIN_URL = "*/api/auth/login";
 
@@ -21,13 +23,24 @@ function fillForm(values: { email?: string; password?: string }) {
   }
 }
 
+/** 表单经 AuthProvider 提交登录，这里只补上路由与 Provider；断言不依赖它们 */
+function renderForm(props: LoginFormProps = {}) {
+  return render(
+    <MemoryRouter>
+      <AuthProvider>
+        <LoginForm {...props} />
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
 describe("LoginForm", () => {
   beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
   afterEach(() => server.resetHandlers());
   afterAll(() => server.close());
 
   it("test_showsRequiredControls_when_rendered", () => {
-    render(<LoginForm />);
+    renderForm();
 
     expect(screen.getByLabelText("邮箱")).toBeInTheDocument();
     expect(screen.getByLabelText("密码")).toHaveAttribute("type", "password");
@@ -38,7 +51,7 @@ describe("LoginForm", () => {
   it("test_showsPromptAndSendsNoRequest_when_submittedWithBothFieldsEmpty", () => {
     const loginSpy = vi.fn(() => rejectedLogin());
     server.use(http.post(LOGIN_URL, loginSpy));
-    render(<LoginForm />);
+    renderForm();
 
     fireEvent.click(screen.getByRole("button", { name: "登录" }));
 
@@ -49,7 +62,7 @@ describe("LoginForm", () => {
   it("test_showsPromptAndSendsNoRequest_when_submittedWithoutPassword", () => {
     const loginSpy = vi.fn(() => rejectedLogin());
     server.use(http.post(LOGIN_URL, loginSpy));
-    render(<LoginForm />);
+    renderForm();
     fillForm({ email: knownUser.email });
 
     fireEvent.click(screen.getByRole("button", { name: "登录" }));
@@ -60,7 +73,7 @@ describe("LoginForm", () => {
 
   it("test_showsServerMessageAndKeepsEmail_when_loginRejected", async () => {
     server.use(http.post(LOGIN_URL, () => rejectedLogin()));
-    render(<LoginForm />);
+    renderForm();
     fillForm({ email: knownUser.email, password: "Wrong1234" });
 
     fireEvent.click(screen.getByRole("button", { name: "登录" }));
@@ -78,7 +91,7 @@ describe("LoginForm", () => {
       }),
     );
     const onSuccess = vi.fn();
-    render(<LoginForm onSuccess={onSuccess} />);
+    renderForm({ onSuccess });
     fillForm({ email: knownUser.email, password: knownUser.password });
 
     fireEvent.click(screen.getByRole("button", { name: "登录" }));
@@ -97,7 +110,7 @@ describe("LoginForm", () => {
       }),
     );
     const onSuccess = vi.fn<(user: CurrentUser) => void>();
-    render(<LoginForm onSuccess={onSuccess} />);
+    renderForm({ onSuccess });
     fillForm({ email: knownUser.email, password: knownUser.password });
     fireEvent.click(screen.getByRole("checkbox", { name: "保持登录" }));
 
@@ -112,7 +125,7 @@ describe("LoginForm", () => {
   });
 
   it("test_hasNoPasswordRecoveryEntry_when_rendered", () => {
-    render(<LoginForm />);
+    renderForm();
 
     expect(
       screen.queryByRole("link", { name: /找回|忘记|重置密码|forgot/i }),

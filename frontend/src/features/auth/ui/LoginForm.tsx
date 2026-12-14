@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { isAxiosError } from "axios";
-import { login, type CurrentUser, type LoginCredentials } from "../api";
+import type { CurrentUser, LoginCredentials } from "../api";
+import { useAuth } from "../model/AuthContext";
 
 /** 服务端没有给出文案时的兜底提示 */
 const FALLBACK_MESSAGE = "登录失败，请稍后重试";
@@ -23,6 +24,7 @@ function getServerMessage(error: unknown): string {
 
 /** 登录表单：邮箱、密码、保持登录、登录按钮；失败后清空密码、保留邮箱 */
 export function LoginForm({ onSuccess }: LoginFormProps) {
+  const { signIn } = useAuth();
   const [form, setForm] = useState<FormState>({ email: "", password: "", keepLogin: false });
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -56,7 +58,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       keepLogin: form.keepLogin,
     };
     try {
-      const user = await login(credentials);
+      const user = await signIn(credentials);
       onSuccess?.(user);
     } catch (err) {
       setError(getServerMessage(err));
