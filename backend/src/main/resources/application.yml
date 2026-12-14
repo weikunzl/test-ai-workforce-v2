@@ -18,6 +18,8 @@ spring:
     host: redis
     port: 6379
     database: 0
+  liquibase:
+    change-log: classpath:db/changelog/master.xml
 
 feign:
   httpclient:
