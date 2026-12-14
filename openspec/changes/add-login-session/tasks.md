@@ -16,7 +16,7 @@
 ## 1. 账号与会话存储
 
 - [x] 1.1 新增 changeset，按 D-7 建三张表和两个索引，带 `--rollback`。验证：冒烟测试仍然通过；`INFORMATION_SCHEMA.TABLES` 里有三张表，`INFORMATION_SCHEMA.INDEXES` 里有 `UK_USER_ACCOUNT_EMAIL`、`IDX_LOGIN_SESSION_ACCOUNT`、`IDX_LOGIN_SESSION_EXPIRES`；`SELECT COUNT(*) FROM admin_init_lock` 等于 1。
-- [ ] 1.2 写 `PasswordPolicy` 与 `EmailNormalizer`，各配表驱动单元测试。验证：合法输入（`Abcd1234`、含符号的 64 位、大小写与数字混排）通过，`abc`、全小写、无数字、含空格、7 位、65 位、含制表符被拒；`"  A@B.COM "` 规范化为 `a@b.com`，超出 254 位被拒。
+- [x] 1.2 写 `PasswordPolicy` 与 `EmailNormalizer`，各配表驱动单元测试。验证：合法输入（`Abcd1234`、含符号的 64 位、大小写与数字混排）通过，`abc`、全小写、无数字、含空格、7 位、65 位、含制表符被拒；`"  A@B.COM "` 规范化为 `a@b.com`，超出 254 位被拒。
 - [ ] 1.3 写 `UserAccount`、`LoginSession` 两个实体和对应仓储。验证（L2）：插入两个只有大小写或首尾空格不同的邮箱，第二个抛 `DataIntegrityViolationException`；按 SHA-256 摘要能查到会话，按原始令牌查不到。
 - [ ] 1.4 写 `SessionExpiryPolicy`，配单元测试，直接传入时刻。验证：未保持登录时第 20 分钟操作后到第 45 分钟仍有效；31 分钟无操作过期；满 12 小时过期；保持登录第 30 天内有效、超过 30 天过期；`last_seen_at` 落后 30 秒不刷新、落后 61 秒刷新。
 
