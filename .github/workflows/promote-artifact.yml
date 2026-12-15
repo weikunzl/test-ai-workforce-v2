@@ -36,9 +36,9 @@ jobs:
       - name: Build backend
         working-directory: backend
         run: ./gradlew clean build
-      - name: Build frontend
+      - name: Test and build frontend
         working-directory: frontend
-        run: pnpm install --frozen-lockfile && pnpm build
+        run: pnpm install --frozen-lockfile && pnpm test && pnpm build
       - name: Package one immutable artifact
         run: |
           mkdir -p release-artifact
