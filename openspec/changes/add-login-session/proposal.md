@@ -61,9 +61,9 @@
 
 **New Capabilities**
 
-- `account-authentication`：用邮箱和密码证明身份。包括登录、登出、登录失败的统一提示、停用账号拒绝登录、账号存储，以及首个管理员账号的初始化。
-- `login-session`：登录之后的状态保持与失效。包括保持登录、有效期、会话凭据的保管方式、未登录或失效后重新登录。
-- `service-liveness`：无需登录的存活检查。
+- `account-authentication`: 用邮箱和密码证明身份。包括登录、登出、登录失败的统一提示、停用账号拒绝登录、账号存储，以及首个管理员账号的初始化。
+- `login-session`: 登录之后的状态保持与失效。包括保持登录、有效期、会话凭据的保管方式、未登录或失效后重新登录。
+- `service-liveness`: 无需登录的存活检查。
 
 **Modified Capabilities**
 
