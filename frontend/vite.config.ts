@@ -29,4 +29,13 @@ export default defineConfig({
       },
     },
   },
+  // 预览构建产物（vite preview）：只有这里也配上代理，/api 才会转到后端
+  preview: {
+    proxy: {
+      "/api": {
+        target: backendTarget,
+        changeOrigin: true,
+      },
+    },
+  },
 });
