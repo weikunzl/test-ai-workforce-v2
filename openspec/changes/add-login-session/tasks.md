@@ -57,7 +57,7 @@
 
 - [x] 5.1 起 Playwright 冒烟：启动后端和构建后的前端，用初始化命令造出账号。验证（L5）：登录后首页显示姓名；刷新页面仍是登录状态；登出后回到登录页，后退到首页仍被带到登录页。
 - [x] 5.2 在浏览器里验证凭据与保持登录。验证（L5）：登录后 `document.cookie` 里没有 `AUTH_SESSION`，`localStorage` 和 `sessionStorage` 里没有任何凭据；未保持登录时关闭再打开浏览器落到登录页，保持登录时仍是登录状态；两个浏览器上下文一处登出另一处不受影响；直接打开深链接，登录后回到该页面。
-- [ ] 5.3 确认拍卖示例已退出、存活检查端到端可用。验证：对 `evidence/removed-auction-endpoints.txt` 里的每个路径，未登录得 401、登录后得 404；`curl -s <host>/api/health/liveness` 返回 `{"status":"UP"}`；停掉后端后同一命令失败。命令与输出存 `evidence/e2e-removed-and-liveness.log`。
+- [x] 5.3 确认拍卖示例已退出、存活检查端到端可用。验证：对 `evidence/removed-auction-endpoints.txt` 里的每个路径，未登录得 401、登录后得 404；`curl -s <host>/api/health/liveness` 返回 `{"status":"UP"}`；停掉后端后同一命令失败。命令与输出存 `evidence/e2e-removed-and-liveness.log`。
 - [ ] 5.4 全量回归与对照留档：`./gradlew clean build`、`pnpm test`、`pnpm build` 全绿。验证：产出 `evidence/scenario-coverage.md`，对 38 个场景逐条写明承担它的测试名；「邮箱忽略大小写后唯一」标注「本卡只验证到唯一约束，端到端延后到用户管理卡」。
 
 **本组测试**：5.4 就是本组的收口，也是交付给验收的测试证据。
