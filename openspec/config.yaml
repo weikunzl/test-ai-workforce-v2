@@ -1,0 +1,2 @@
+schema: spec-driven
+# OpenSpec 配置：所有活跃变更位于 openspec/changes/<change-id>/，归档后合并回 openspec/specs/

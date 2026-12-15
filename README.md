@@ -1,6 +1,10 @@
 # test-ai-workforce
 
-前后端分离的练习 / 试验仓库。
+**项目类型：** 单公司会计系统（越南，通告 200）
+
+面向越南企业财务团队，兼顾课堂演示与日常核算。第一期只做一家公司、一个越南盾账套的地基：公司与职责、会计期间、通告 200 科目。
+
+完整背景见 [docs/业务背景.md](docs/业务背景.md)。
 
 - `backend/`：基于 `fake-h2-demo` 的 Java / Spring Boot 工程
 - `frontend/`：Vite + React 19 + TypeScript + Tailwind 4 精简脚手架（FSD 目录约定）

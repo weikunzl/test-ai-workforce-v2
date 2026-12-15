@@ -1,12 +1,13 @@
 # Living Spec
 
-本目录保存已经通过 G3 并归档生效的全局规格。
+本目录保存系统当前可观察行为的唯一真相源（Living Spec），按持久业务能力组织：
 
-每个归档条目必须能追溯到：
+```text
+openspec/specs/
+└── <capability-path>/
+    └── spec.md
+```
 
-- 对应的 Feature 和 Change；
-- G1、Change 级 G2、Feature 级 G3 决策记录；
-- dev、sit、uat 使用的同一 `artifact_id`；
-- 关联 Bug 的修复和回归验证。
-
-Delta Spec 先保留在 `openspec/changes/<change-id>/`，通过 G3 后再合并到本目录。Demo 仓只保存 OpenSpec 产物，不镜像 AI4SE Skill。
+- 活跃变更统一放在 `openspec/changes/<change-id>/`，每个 Change 目录自包含 `.openspec.yaml`、`proposal.md`、`specs/<capability-path>/spec.md`、按需 `design.md` 与 `tasks.md`。
+- G3 验收通过后，将各 Change 的 Delta Spec 合并回本目录，并把变更目录迁入 `openspec/changes/archive/YYYY-MM-DD-<change-id>/`。
+- 本仓库不存放平台侧数字员工 Skill。
