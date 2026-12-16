@@ -1,0 +1,6 @@
+schema: spec-driven
+created: "2026-12-10"
+x-feature-id: login-session-with-liveness
+x-card-id: 6ca22f5d604d434680dc798dbebcdb34
+x-change-type: FEATURE
+x-delivery-mode: NORMAL

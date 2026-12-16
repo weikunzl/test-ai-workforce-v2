@@ -21,12 +21,8 @@ spring:
       databaseName: fake_h2
   liquibase:
     enabled: true
-    # 注意：此处配置测试执行的master-test.xml
-    change-log: classpath:master-test.xml
-    # 记录版本日志表
-    database-change-log-table: odb.databasechangelog
-    # 记录版本改变lock表
-    database-change-log-lock-table: odb.databasechangeloglock
+    # 测试配置会完全遮蔽主配置的同名文件，所以这里必须显式写出，与主配置指向同一个 changelog。
+    change-log: classpath:db/changelog/master.xml
 
 logging:
   level:

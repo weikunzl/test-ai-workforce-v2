@@ -1,0 +1,72 @@
+name: Build and promote one artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment receiving the existing artifact
+        required: true
+        type: choice
+        options:
+          - dev
+          - sit
+          - uat
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package release artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Build backend
+        working-directory: backend
+        run: ./gradlew clean build
+      - name: Test and build frontend
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile && pnpm test && pnpm build
+      - name: Package one immutable artifact
+        run: |
+          mkdir -p release-artifact
+          cp -R backend/build/libs release-artifact/backend-libs
+          cp -R frontend/dist release-artifact/frontend-dist
+          printf '%s\n' "${GITHUB_SHA}" > release-artifact/artifact_id
+          tar -czf "ai4se-${GITHUB_SHA}.tar.gz" release-artifact
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai4se-${{ github.sha }}
+          path: ai4se-${{ github.sha }}.tar.gz
+          if-no-files-found: error
+
+  promote:
+    name: Promote existing artifact to ${{ inputs.target }}
+    needs: package
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ai4se-${{ github.sha }}
+      - name: Verify immutable artifact
+        run: |
+          tar -xzf "ai4se-${GITHUB_SHA}.tar.gz"
+          test "$(cat release-artifact/artifact_id)" = "${GITHUB_SHA}"
+          test -d release-artifact/backend-libs
+          test -d release-artifact/frontend-dist
+      - name: Record promotion target
+        run: |
+          printf 'artifact_id=%s\nenvironment=%s\n' "${GITHUB_SHA}" "${{ inputs.target }}"

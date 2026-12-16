@@ -1,0 +1,13 @@
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Test output (Vitest / Playwright)
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Playwright webServer 的临时文件（H2 数据库、浏览器用户数据目录），见 e2e/environment.ts
+.e2e-scratch/
