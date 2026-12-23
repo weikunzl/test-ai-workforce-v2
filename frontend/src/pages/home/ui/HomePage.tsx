@@ -34,6 +34,7 @@ export function HomePage() {
         </div>
       </header>
       <section className="rounded-lg border border-slate-200 bg-white p-6 text-slate-600">
+        <p lang="vi" className="mb-2 font-medium text-slate-900">Đơn vị tiền tệ: VND</p>
         这里是登录后才能访问的业务页面。
       </section>
     </main>
