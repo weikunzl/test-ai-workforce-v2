@@ -8,6 +8,7 @@ import { me } from "@/features/auth";
 import { AuthProvider } from "@/features/auth";
 import { AppRoutes } from "./AppRoutes";
 
+const CURRENCY = "Đơn vị tiền tệ: VND";
 const LOGIN_URL = "*/api/auth/login";
 const ME_URL = "*/api/auth/me";
 /** 受保护首页（登录后的壳）的标题，用来判断子页面是否渲染 */
@@ -74,6 +75,7 @@ describe("App routes with RequireAuth and AuthProvider", () => {
 
     await waitFor(() => expect(currentLocation()).toHaveTextContent("/login"));
     expect(screen.queryByRole("heading", { name: HOME_HEADING })).not.toBeInTheDocument();
+    expect(screen.queryByText(CURRENCY)).not.toBeInTheDocument();
     expect(meSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -84,6 +86,34 @@ describe("App routes with RequireAuth and AuthProvider", () => {
 
     await waitFor(() => expect(homeHeading()).toBeInTheDocument());
     expect(currentLocation()).toHaveTextContent("/");
+  });
+
+  it("test_showsCurrencyOnce_when_validSessionReloadsHome", async () => {
+    server.use(http.get(ME_URL, () => HttpResponse.json(knownUser)));
+    const firstVisit = renderApp({ pathname: "/" });
+    expect(await screen.findByText(CURRENCY)).toBeVisible();
+
+    firstVisit.unmount();
+    renderApp({ pathname: "/" });
+
+    await waitFor(() => expect(homeHeading()).toBeVisible());
+    expect(screen.getByText(CURRENCY)).toBeVisible();
+  });
+
+  it("test_restoresCurrencyOnlyAfterLogin_when_userSignsOutAndBackIn", async () => {
+    allowLogin();
+    renderApp({ pathname: "/login" });
+    await screen.findByLabelText("邮箱");
+    expect(screen.queryByText(CURRENCY)).not.toBeInTheDocument();
+    submitCredentials();
+    expect(await screen.findByText(CURRENCY)).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "登出" }));
+    await screen.findByLabelText("邮箱");
+    expect(screen.queryByText(CURRENCY)).not.toBeInTheDocument();
+
+    submitCredentials();
+    expect(await screen.findByText(CURRENCY)).toBeVisible();
   });
 
   it("test_returnsToOriginalPage_when_userLogsInAfterRedirect", async () => {
@@ -115,6 +145,7 @@ describe("App routes with RequireAuth and AuthProvider", () => {
 
     expect(currentLocation()).toHaveTextContent("/login");
     expect(screen.getByRole("alert")).toHaveTextContent(EXPIRED_NOTICE);
+    expect(screen.queryByText(CURRENCY)).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: HOME_HEADING })).not.toBeInTheDocument();
   });
 
