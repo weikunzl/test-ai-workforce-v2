@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:ci": "node scripts/test-ci.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
