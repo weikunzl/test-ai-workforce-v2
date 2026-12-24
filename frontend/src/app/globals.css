@@ -22,3 +22,8 @@ body {
     radial-gradient(circle at top left, rgb(37 99 235 / 12%), transparent 36%),
     var(--surface);
 }
+
+/* 隐藏 Edge/Chromium 为密码框渲染的原生显隐眼睛，避免与页面切换按钮重复 */
+#login-password::-ms-reveal {
+  display: none;
+}
