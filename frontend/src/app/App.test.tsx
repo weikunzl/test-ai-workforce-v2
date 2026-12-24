@@ -195,4 +195,72 @@ describe("App routes with RequireAuth and AuthProvider", () => {
 
     await waitFor(() => expect(currentLocation()).toHaveTextContent("/?tab=2"));
   });
+
+  it("test_doesNotRenderAmountPreview_whenUnauthenticated", async () => {
+    renderApp({ pathname: "/" });
+
+    await waitFor(() => expect(currentLocation()).toHaveTextContent("/login"));
+    expect(
+      screen.queryByRole("heading", { name: "Xem trước định dạng số tiền VND" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Số tiền (VND)")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("vnd-amount-preview")).not.toBeInTheDocument();
+  });
+
+  it("test_showsEmptyAmountPreview_whenLoggedIn", async () => {
+    server.use(http.get(ME_URL, () => HttpResponse.json(knownUser, { status: 200 })));
+
+    renderApp({ pathname: "/" });
+
+    await waitFor(() => expect(homeHeading()).toBeInTheDocument());
+    expect(screen.getByLabelText("Số tiền (VND)")).toHaveValue("");
+    expect(screen.getByTestId("vnd-amount-preview")).toHaveTextContent(
+      "Nhập số tiền để xem trước định dạng.",
+    );
+    expect(screen.getByRole("button", { name: "Xóa" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sao chép" })).toBeDisabled();
+  });
+
+  it("test_resetsAmountPreview_whenSigningOutAndBackIn", async () => {
+    allowLogin();
+
+    renderApp({ pathname: "/login" });
+    await screen.findByLabelText("邮箱");
+    expect(screen.queryByLabelText("Số tiền (VND)")).not.toBeInTheDocument();
+
+    submitCredentials();
+    const amountInput = await screen.findByLabelText("Số tiền (VND)");
+    fireEvent.change(amountInput, { target: { value: "1234567" } });
+    expect(screen.getByTestId("vnd-amount-preview")).toHaveTextContent("1.234.567 ₫");
+
+    fireEvent.click(screen.getByRole("button", { name: "登出" }));
+    await screen.findByLabelText("邮箱");
+    expect(screen.queryByLabelText("Số tiền (VND)")).not.toBeInTheDocument();
+
+    submitCredentials();
+    const reopened = await screen.findByLabelText("Số tiền (VND)");
+    expect(reopened).toHaveValue("");
+    expect(screen.getByTestId("vnd-amount-preview")).toHaveTextContent(
+      "Nhập số tiền để xem trước định dạng.",
+    );
+    expect(screen.getByRole("button", { name: "Sao chép" })).toBeDisabled();
+  });
+
+  it("test_resetsAmountPreview_whenHomeRemounts", async () => {
+    server.use(http.get(ME_URL, () => HttpResponse.json(knownUser)));
+
+    const firstVisit = renderApp({ pathname: "/" });
+    const amountInput = await screen.findByLabelText("Số tiền (VND)");
+    fireEvent.change(amountInput, { target: { value: "1234567" } });
+    expect(screen.getByTestId("vnd-amount-preview")).toHaveTextContent("1.234.567 ₫");
+
+    firstVisit.unmount();
+    renderApp({ pathname: "/" });
+
+    await waitFor(() => expect(homeHeading()).toBeVisible());
+    expect(screen.getByLabelText("Số tiền (VND)")).toHaveValue("");
+    expect(screen.getByTestId("vnd-amount-preview")).toHaveTextContent(
+      "Nhập số tiền để xem trước định dạng.",
+    );
+  });
 });
