@@ -4,7 +4,7 @@ import { adminAccount, baseURL } from "./environment";
 /** 登录页上能找到的元素 */
 export const loginForm = {
   email: (page: Page) => page.getByLabel("邮箱"),
-  password: (page: Page) => page.getByLabel("密码"),
+  password: (page: Page) => page.getByLabel("密码", { exact: true }),
   keepLogin: (page: Page) => page.getByLabel("保持登录"),
   submit: (page: Page) => page.getByRole("button", { name: "登录" }),
 };
