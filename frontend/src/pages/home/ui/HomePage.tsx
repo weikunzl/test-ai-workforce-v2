@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LOGIN_PATH, useAuth } from "@/features/auth";
+import { VndAmountPreview } from "@/features/vnd-amount-preview";
 
 /** 登录后的应用壳：标题、当前登录人姓名、登出入口 */
 export function HomePage() {
@@ -37,6 +38,7 @@ export function HomePage() {
         <p lang="vi" className="mb-2 font-medium text-slate-900">Đơn vị tiền tệ: VND</p>
         这里是登录后才能访问的业务页面。
       </section>
+      <VndAmountPreview />
     </main>
   );
 }

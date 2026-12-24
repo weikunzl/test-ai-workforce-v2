@@ -75,4 +75,30 @@ describe("HomePage (post-login shell)", () => {
     await waitFor(() => expect(screen.getByText(knownUser.displayName)).toBeInTheDocument());
     expect(screen.queryByText(/脚手架|FSD|Vite|Tailwind|开发代理/)).not.toBeInTheDocument();
   });
+
+  it("test_rendersVndAmountPreviewWithExistingShell", async () => {
+    server.use(http.get(ME_URL, () => HttpResponse.json(knownUser, { status: 200 })));
+
+    renderShell();
+
+    await waitFor(() => expect(screen.getByText(knownUser.displayName)).toBeInTheDocument());
+    expect(screen.getByRole("heading", { level: 1, name: "test-ai-workforce" })).toBeVisible();
+    expect(screen.getByText("Đơn vị tiền tệ: VND")).toBeVisible();
+    expect(screen.getByText("这里是登录后才能访问的业务页面。")).toBeVisible();
+    expect(screen.getByRole("button", { name: "登出" })).toBeVisible();
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Xem trước định dạng số tiền VND" }),
+    ).toBeVisible();
+    const amountInput = screen.getByLabelText("Số tiền (VND)");
+    expect(screen.getByTestId("vnd-amount-preview")).toHaveTextContent(
+      "Nhập số tiền để xem trước định dạng.",
+    );
+    expect(screen.getByRole("button", { name: "Xóa" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sao chép" })).toBeDisabled();
+
+    fireEvent.change(amountInput, { target: { value: "1234567" } });
+    expect(screen.getByTestId("vnd-amount-preview")).toHaveTextContent("1.234.567 ₫");
+    expect(screen.queryByText(/脚手架|FSD|Vite|Tailwind|开发代理/)).not.toBeInTheDocument();
+  });
 });
