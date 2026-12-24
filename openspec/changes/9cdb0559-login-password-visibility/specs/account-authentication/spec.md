@@ -22,7 +22,7 @@
 - **GIVEN** 用户在密码框输入了合成密码
 - **WHEN** 用户通过鼠标、触屏或键盘激活切换按钮，随后再次激活
 - **THEN** AC-01 首次激活后同一输入框变为 `type="text"` 且值逐字符不变、按钮名称为「隐藏密码」；再次激活恢复 `type="password"` 且值仍不变
-- 测试 `test_togglesPasswordVisibility_keepingValueAndNotSubmitting`、`test_switchesWithNativeButtonActivation_keepingFocus_when_buttonFocused`
+- 测试 `test_togglesPasswordVisibility_keepingValueAndNotSubmitting`、`test_switchesWithNativeButtonActivation_keepingFocus_when_buttonFocused`、`test_togglesByTouchAndKeepsLayout_when_mobileEmulation`
 
 ### Requirement: 切换不提交表单且无副作用
 
@@ -44,7 +44,7 @@
 - **GIVEN** 用户仅使用键盘打开登录页
 - **WHEN** 用户按 Tab 依次聚焦并用 Space 或 Enter 激活切换按钮
 - **THEN** AC-03 Tab 顺序保持邮箱、密码、切换按钮、保持登录、登录；Space/Enter 仅切换可见性且焦点留在按钮；提交中按钮 `disabled` 不可聚焦与激活；焦点环可见且不被裁切
-- 测试 `test_switchesWithNativeButtonActivation_keepingFocus_when_buttonFocused`、`test_disablesToggleButton_when_submitting`、`test_movesFocusInExpectedOrder_when_tabbing`
+- 测试 `test_switchesWithNativeButtonActivation_keepingFocus_when_buttonFocused`、`test_disablesToggleButton_when_submitting`、`test_movesFocusInExpectedOrder_when_tabbing`、`test_appliesHoverActiveFocusAndDisabledStyles_when_toggling`
 
 #### Scenario: SC-05 读屏可识别当前动作
 
@@ -62,14 +62,14 @@
 - **GIVEN** 1280×800 桌面视口
 - **WHEN** 打开登录页并输入合成密码，切换显示与隐藏
 - **THEN** AC-05 标题、邮箱、密码输入与切换按钮、保持登录、登录按钮完整可见；按钮不覆盖输入文本、触控目标 ≥44×44、切换前后无布局位移，悬停/按下/焦点/禁用状态可辨
-- 测试 `test_preservesDefaultHiddenAndTogglesWithoutSubmit_when_desktop`
+- 测试 `test_preservesDefaultHiddenAndTogglesWithoutSubmit_when_desktop`、`test_appliesHoverActiveFocusAndDisabledStyles_when_toggling`
 
 #### Scenario: SC-07 窄屏布局可用
 
 - **GIVEN** 375×812 与 320×568 窄屏视口
 - **WHEN** 打开登录页并输入合成密码，切换显示与隐藏
 - **THEN** AC-05 密码输入与切换按钮同一行互不遮挡、按钮 boundingBox ≥44×44、`document.documentElement.scrollWidth <= window.innerWidth`、错误与会话失效提示自然换行
-- 测试 `test_keeps44pxToggleAndNoOverflow_when_viewport_375x812`、`test_keeps44pxToggleAndNoOverflow_when_viewport_320x568`
+- 测试 `test_keeps44pxToggleAndNoOverflow_when_viewport_375x812`、`test_keeps44pxToggleAndNoOverflow_when_viewport_320x568`、`test_togglesByTouchAndKeepsLayout_when_mobileEmulation`
 
 ### Requirement: 提交触发即恢复隐藏且提交内容不变
 
@@ -113,7 +113,7 @@
 - **GIVEN** 浏览器自动填充或用户手动输入合成密码，既有登录与会话流程可用
 - **WHEN** 用户执行登录、失败、刷新、登出再登录及回跳
 - **THEN** AC-09 自动填充属性与值不被切换破坏且默认隐藏；既有组件与 Playwright 登录/会话用例全部通过，无定位冲突回归
-- 测试 `test_preservesAutofillAttributesAndValue_when_toggling`、`test_callsLoginWithEnteredCredentials_when_submitted`、`test_showsAccountNameOnHomePage_when_loggingInWithInitializedAccount`、`test_keepsCredentialsOutOfPageScripts_when_loggedIn`
+- 测试 `test_preservesAutofillAttributesAndValue_when_toggling`、`test_callsLoginWithEnteredCredentials_when_submitted`、`test_showsAccountNameOnHomePage_when_loggingInWithInitializedAccount`、`test_keepsCredentialsOutOfPageScripts_when_loggedIn`、`test_togglesByTouchAndKeepsLayout_when_mobileEmulation`
 
 ### Requirement: 无新增持久化、日志或接口
 
@@ -124,7 +124,7 @@
 - **GIVEN** 用户在登录页多次切换密码可见性
 - **WHEN** 检查网络、浏览器存储、URL、源码与依赖差异
 - **THEN** AC-10 切换期间请求数为 0，存储与 URL 不含密码或可见性状态，无新增 console/日志/遥测/接口/依赖，认证契约与状态机未改动
-- 测试 `test_writesNoStorageOrUrlAndLogsNothing_when_toggling`、`test_makesNoRequest_when_togglingVisibility`
+- 测试 `test_writesNoStorageOrUrlAndLogsNothing_when_toggling`、`test_makesNoRequest_when_togglingVisibility`、`test_togglesByTouchAndKeepsLayout_when_mobileEmulation`
 
 ### Requirement: 验证材料仅含合成凭据
 
@@ -135,6 +135,6 @@
 - **GIVEN** 组件测试、Playwright 用例与自测报告产物
 - **WHEN** 审查用例输入、截图与报告文本
 - **THEN** AC-11 明文态仅出现合成占位值或仓库既有 e2e 测试账号，报告与附件不包含真实凭据或生产账号密码
-- 测试 `test_preservesDefaultHiddenAndTogglesWithoutSubmit_when_desktop`、`test_keeps44pxToggleAndNoOverflow_when_viewport_375x812`、`test_keeps44pxToggleAndNoOverflow_when_viewport_320x568`
+- 测试 `test_preservesDefaultHiddenAndTogglesWithoutSubmit_when_desktop`、`test_keeps44pxToggleAndNoOverflow_when_viewport_375x812`、`test_keeps44pxToggleAndNoOverflow_when_viewport_320x568`、`test_togglesByTouchAndKeepsLayout_when_mobileEmulation`
 
 <!-- 追溯：AC-01～AC-11 对应 PRD SC-01～SC-13；tasks.md 1.1、1.2、1.3、1.4、2.1、2.2、2.3、3.1、3.2、3.3、3.4、4.1、4.2、4.3；设计 D1～D8。 -->

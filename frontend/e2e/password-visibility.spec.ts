@@ -1,9 +1,11 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { devices, expect, test, type Locator, type Page } from "@playwright/test";
 import { adminAccount } from "./environment";
 import { expectLoggedInHome, expectLoginPage, loginForm, logout } from "./login-flow";
 
 const SYNTHETIC_PASSWORD = "Synthetic-Only-01";
 const WRONG_SYNTHETIC_PASSWORD = "Synthetic-Wrong-01";
+const UNVERIFIED_MANUAL_NOTE =
+  "未自动化验证：真实 iOS/Android 软键盘与自动填充、桌面 Edge 原生眼睛图标外观、真实 NVDA/VoiceOver 播报；已用 Chromium 移动模拟与 375×812/320×568 视口佐证布局与触控。";
 
 const passwordInput = (page: Page) => page.getByLabel("密码", { exact: true });
 const toggleButton = (page: Page) => page.getByRole("button", { name: /^(显示密码|隐藏密码)$/ });
@@ -43,7 +45,38 @@ async function expectLayout(page: Page, viewport: { width: number; height: numbe
   return { inputBox, buttonBox };
 }
 
+interface StyleSnapshot {
+  backgroundColor: string;
+  color: string;
+  cursor: string;
+  touchAction: string;
+  outlineStyle: string;
+  outlineWidth: string;
+  outlineColor: string;
+  outlineOffset: string;
+}
+
+async function styleOf(locator: Locator): Promise<StyleSnapshot> {
+  return locator.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      backgroundColor: style.backgroundColor,
+      color: style.color,
+      cursor: style.cursor,
+      touchAction: style.touchAction,
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+      outlineColor: style.outlineColor,
+      outlineOffset: style.outlineOffset,
+    };
+  });
+}
+
 test.describe("login password visibility (task 4.1)", () => {
+  test.beforeEach(async ({}, testInfo) => {
+    testInfo.annotations.push({ type: "未验证项", description: UNVERIFIED_MANUAL_NOTE });
+  });
+
   test("test_preservesDefaultHiddenAndTogglesWithoutSubmit_when_desktop", async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const loginRequests: string[] = [];
@@ -130,6 +163,81 @@ test.describe("login password visibility (task 4.1)", () => {
       path: screenshotPath,
       contentType: "image/png",
     });
+  });
+
+  test("test_appliesHoverActiveFocusAndDisabledStyles_when_toggling", async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/login");
+    const toggle = showButton(page);
+
+    expect(await styleOf(toggle)).toMatchObject({
+      color: "oklch(0.446 0.043 257.281)",
+      cursor: "pointer",
+      touchAction: "manipulation",
+    });
+    expect((await styleOf(toggle)).backgroundColor).toMatch(/rgba\(0, 0, 0, 0\)|oklch\(0 0 0 \/ 0\)/);
+
+    await toggle.hover();
+    expect(await styleOf(toggle)).toMatchObject({
+      backgroundColor: "oklch(0.968 0.007 247.896)",
+      color: "oklch(0.208 0.042 265.755)",
+    });
+    const hoverShot = testInfo.outputPath("style-hover.png");
+    await page.screenshot({ path: hoverShot });
+    await testInfo.attach("style-hover", { path: hoverShot, contentType: "image/png" });
+
+    const box = await boxOf(toggle);
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    expect(await styleOf(toggle)).toMatchObject({
+      backgroundColor: "oklch(0.929 0.013 255.508)",
+      color: "oklch(0.208 0.042 265.755)",
+    });
+    const activeShot = testInfo.outputPath("style-active.png");
+    await page.screenshot({ path: activeShot });
+    await testInfo.attach("style-active", { path: activeShot, contentType: "image/png" });
+    await page.mouse.move(1, 1);
+    await page.mouse.up();
+
+    await passwordInput(page).focus();
+    await page.keyboard.press("Tab");
+    await expect(toggle).toBeFocused();
+    expect(await styleOf(toggle)).toMatchObject({
+      outlineStyle: "solid",
+      outlineWidth: "2px",
+      outlineColor: "oklch(0.546 0.245 262.881)",
+      outlineOffset: "2px",
+    });
+    const focusShot = testInfo.outputPath("style-focus-visible.png");
+    await page.screenshot({ path: focusShot });
+    await testInfo.attach("style-focus-visible", { path: focusShot, contentType: "image/png" });
+
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/api/auth/login", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await loginForm.email(page).fill(adminAccount.email);
+    await passwordInput(page).fill(adminAccount.password);
+    await showButton(page).click();
+    await loginForm.submit(page).click();
+    const disabled = showButton(page);
+    await expect(disabled).toBeDisabled();
+    expect(await styleOf(disabled)).toMatchObject({
+      backgroundColor: "rgba(0, 0, 0, 0)",
+      color: "oklch(0.554 0.046 257.417)",
+      cursor: "not-allowed",
+    });
+    await disabled.hover({ force: true });
+    expect((await styleOf(disabled)).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    const disabledShot = testInfo.outputPath("style-disabled.png");
+    await page.screenshot({ path: disabledShot });
+    await testInfo.attach("style-disabled", { path: disabledShot, contentType: "image/png" });
+    release();
+    await expectLoggedInHome(page);
   });
 
   for (const viewport of [
@@ -295,5 +403,67 @@ test.describe("login password visibility (task 4.1)", () => {
     await expect(passwordInput(page)).toHaveAttribute("type", "password");
     await expect(passwordInput(page)).toHaveValue("");
     await expect(showButton(page)).toBeVisible();
+  });
+});
+
+test.describe("login password visibility on mobile emulation", () => {
+  const pixel7 = devices["Pixel 7"];
+  test.use({
+    userAgent: pixel7.userAgent,
+    screen: { width: 375, height: 812 },
+    deviceScaleFactor: pixel7.deviceScaleFactor,
+    isMobile: pixel7.isMobile,
+    hasTouch: pixel7.hasTouch,
+    viewport: { width: 375, height: 812 },
+  });
+
+  test.beforeEach(async ({}, testInfo) => {
+    testInfo.annotations.push({ type: "未验证项", description: UNVERIFIED_MANUAL_NOTE });
+  });
+
+  test("test_togglesByTouchAndKeepsLayout_when_mobileEmulation", async ({ page }, testInfo) => {
+    const loginRequests: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST" && request.url().includes("/api/auth/login")) {
+        loginRequests.push(request.url());
+      }
+    });
+    await page.goto("/login");
+    const emulation = await page.evaluate(() => ({
+      touchPoints: navigator.maxTouchPoints,
+      coarsePointer: window.matchMedia("(pointer: coarse)").matches,
+      viewportWidth: window.innerWidth,
+      userAgent: navigator.userAgent,
+    }));
+    expect(emulation.touchPoints).toBeGreaterThan(0);
+    expect(emulation.coarsePointer).toBe(true);
+    expect(emulation.viewportWidth).toBe(375);
+    expect(emulation.userAgent).toContain("Mobile");
+
+    const input = passwordInput(page);
+    await expect(input).toHaveAttribute("type", "password");
+    await expect(input).toHaveAttribute("autocapitalize", "none");
+    await expect(input).toHaveAttribute("autocorrect", "off");
+    await expect(input).toHaveAttribute("spellcheck", "false");
+    await expectLayout(page, { width: 375, height: 812 });
+
+    await input.fill(SYNTHETIC_PASSWORD);
+    await showButton(page).tap();
+    await expect(input).toHaveAttribute("type", "text");
+    await expect(input).toHaveValue(SYNTHETIC_PASSWORD);
+    await expect(hideButton(page)).toBeVisible();
+    await expectLayout(page, { width: 375, height: 812 });
+    await hideButton(page).tap();
+    await expect(input).toHaveAttribute("type", "password");
+    await expect(input).toHaveValue(SYNTHETIC_PASSWORD);
+    expect(loginRequests).toHaveLength(0);
+
+    await showButton(page).tap();
+    const screenshotPath = testInfo.outputPath("visible-synthetic-mobile-emulation-375x812.png");
+    await page.screenshot({ path: screenshotPath });
+    await testInfo.attach("visible-synthetic-mobile-emulation-375x812", {
+      path: screenshotPath,
+      contentType: "image/png",
+    });
   });
 });
